@@ -1,0 +1,30 @@
+name: Daily Pulse
+
+on:
+  schedule:
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pulse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure git identity
+        run: |
+          git config user.name "Gustavo Antonio"
+          git config user.email "gus.ant.rod.10@gmail.com"
+
+      - name: Append daily activity and commit
+        run: |
+          mkdir -p data
+          dt_str="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          echo "${dt_str} - daily pulse" >> data/activity.log
+          git add data/activity.log
+          git commit -m "chore: daily pulse ${dt_str}"
+          git push origin main
