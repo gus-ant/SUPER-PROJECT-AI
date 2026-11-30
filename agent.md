@@ -1,4 +1,4 @@
-# AGENTS.md — Especificação de Construção e Configuração (`green-squares`)
+# AGENTS.md: Especificação de Construção e Configuração (`green-squares`)
 
 ## 1. Objetivo
 Construir e configurar um repositório dedicado para geração de histórico de commits com variação natural de intensidade diária (preenchimento retroativo) e automação contínua opcional via GitHub Actions, garantindo compatibilidade total com o gráfico de contribuições do GitHub.
