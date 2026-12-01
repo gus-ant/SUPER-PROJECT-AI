@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { useLocaleStore } from "./useLocaleStore";
 import {
   buildCalendarMatrix,
   createEmptyGrid,
@@ -83,7 +84,12 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   setBrushLevel: (level) => {
     const { isPro, openPaywall } = get();
     if (!isPro && level > 2) {
-      openPaywall("Intensity levels 3 and 4 (#26a641 / #39d353) require Commit Canvas Pro.");
+      const pt = useLocaleStore.getState().locale === "pt";
+      openPaywall(
+        pt
+          ? "Níveis de intensidade 3 e 4 (#26a641 / #39d353) exigem o Commit Canvas Pro."
+          : "Intensity levels 3 and 4 (#26a641 / #39d353) require Commit Canvas Pro."
+      );
       return;
     }
     set({ brushLevel: level });
@@ -93,7 +99,12 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     const { isPro, openPaywall } = get();
     const nowYear = new Date().getUTCFullYear();
     if (!isPro && year !== nowYear) {
-      openPaywall(`Historical years (${year}) require Commit Canvas Pro.`);
+      const pt = useLocaleStore.getState().locale === "pt";
+      openPaywall(
+        pt
+          ? `Anos históricos (${year}) exigem o Commit Canvas Pro.`
+          : `Historical years (${year}) require Commit Canvas Pro.`
+      );
       return;
     }
     set((state) => ({
@@ -107,7 +118,12 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   setPeakCommits: (peakCommits) => {
     const { isPro, openPaywall } = get();
     if (!isPro && peakCommits !== 10) {
-      openPaywall("Custom peakCommits scaling requires Commit Canvas Pro.");
+      const pt = useLocaleStore.getState().locale === "pt";
+      openPaywall(
+        pt
+          ? "O ajuste customizado de peakCommits exige o Commit Canvas Pro."
+          : "Custom peakCommits scaling requires Commit Canvas Pro."
+      );
       return;
     }
     set({ peakCommits: Math.min(50, Math.max(4, peakCommits)) });
@@ -124,7 +140,12 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     const { grid, brushLevel, isPro, openPaywall } = get();
     const targetLevel = levelOverride ?? brushLevel;
     if (!isPro && targetLevel > 2) {
-      openPaywall("Intensity levels 3 and 4 require Commit Canvas Pro.");
+      const pt = useLocaleStore.getState().locale === "pt";
+      openPaywall(
+        pt
+          ? "Níveis de intensidade 3 e 4 exigem o Commit Canvas Pro."
+          : "Intensity levels 3 and 4 require Commit Canvas Pro."
+      );
       return;
     }
     if (grid[col]?.[row] === targetLevel) return;
@@ -152,7 +173,12 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   stampText: (text) => {
     const { isPro, openPaywall, grid, year, brushLevel, history } = get();
     if (!isPro) {
-      openPaywall("Pixel Text Stamp (5x7 bitmap font) is a Commit Canvas Pro feature.");
+      const pt = useLocaleStore.getState().locale === "pt";
+      openPaywall(
+        pt
+          ? "Carimbo de Texto Pixel (fonte bitmap 5×7) é um recurso do Commit Canvas Pro."
+          : "Pixel Text Stamp (5x7 bitmap font) is a Commit Canvas Pro feature."
+      );
       return;
     }
     const calendar = buildCalendarMatrix(year);

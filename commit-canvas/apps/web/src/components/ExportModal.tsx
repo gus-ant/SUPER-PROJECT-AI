@@ -8,9 +8,14 @@ import {
   validatePayloadEntitlement,
   type ContributionLevel,
 } from "@commit-canvas/core";
+import { MESSAGES } from "@/lib/i18n";
 import { useCanvasStore } from "@/store/useCanvasStore";
+import { useLocaleStore } from "@/store/useLocaleStore";
 
 export function ExportModal() {
+  const locale = useLocaleStore((s) => s.locale);
+  const t = MESSAGES[locale].exportModal;
+
   const {
     exportOpen,
     setExportOpen,
@@ -53,7 +58,7 @@ export function ExportModal() {
 
   const handleDownloadPython = () => {
     if (!isPro) {
-      openPaywall("Standalone Python script export requires Commit Canvas Pro.");
+      openPaywall(t.paywallPy);
       return;
     }
 
@@ -106,19 +111,19 @@ print("Done! Push with: git push -u origin main")
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
       <div className="square-card w-full max-w-2xl p-6">
         <div className="mb-4 flex items-center justify-between border-b border-[#30363d] pb-3">
-          <h2 className="text-base font-bold text-[#e6edf3]">Export to CLI & Python</h2>
+          <h2 className="text-base font-bold text-[#e6edf3]">{t.title}</h2>
           <button
             type="button"
             onClick={() => setExportOpen(false)}
             className="square-btn-secondary"
           >
-            Close [ESC]
+            {t.close}
           </button>
         </div>
 
         {!entitlement.allowed ? (
           <div className="mb-4 rounded-[2px] border border-[#f85149] bg-[#0d1117] p-3 text-xs text-[#f85149]">
-            <p className="font-semibold">Free plan limits exceeded:</p>
+            <p className="font-semibold">{t.freeExceeded}</p>
             <ul className="mt-1 list-disc pl-4">
               {entitlement.violations.map((v, i) => (
                 <li key={i}>{v}</li>
@@ -132,7 +137,7 @@ print("Done! Push with: git push -u origin main")
               }}
               className="square-btn-primary mt-3"
             >
-              Unlock Pro Lifetime
+              {t.unlockPro}
             </button>
           </div>
         ) : null}
@@ -140,17 +145,17 @@ print("Done! Push with: git push -u origin main")
         <div className="space-y-4">
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-[#8b949e]">
-              1. Run in your local terminal (npx commit-canvas):
+              {t.step1Label}
             </label>
-            <div className="rounded-[2px] border border-[#30363d] bg-[#0d1117] p-3 text-xs text-[#39d353] break-all max-h-36 overflow-y-auto">
+            <div className="max-h-36 overflow-y-auto break-all rounded-[2px] border border-[#30363d] bg-[#0d1117] p-3 text-xs text-[#39d353]">
               {cliCommand}
             </div>
             <div className="mt-2 flex gap-2">
               <button type="button" onClick={handleCopyCommand} className="square-btn-primary">
-                {copiedCmd ? "Copied!" : "Copy CLI Command"}
+                {copiedCmd ? t.copied : t.copyCmd}
               </button>
               <button type="button" onClick={handleDownloadPython} className="square-btn-secondary">
-                Download .py Script {!isPro ? "(PRO)" : ""}
+                {t.downloadPy} {!isPro ? "(PRO)" : ""}
               </button>
             </div>
           </div>

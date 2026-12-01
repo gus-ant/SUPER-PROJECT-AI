@@ -2,10 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { countActiveDays, countTotalCommits } from "@commit-canvas/core";
+import { MESSAGES } from "@/lib/i18n";
 import { INSPIRATION_PRESETS } from "@/lib/presets";
 import { useCanvasStore } from "@/store/useCanvasStore";
+import { useLocaleStore } from "@/store/useLocaleStore";
 
 export function ActionToolbar() {
+  const locale = useLocaleStore((s) => s.locale);
+  const t = MESSAGES[locale].actionToolbar;
+
   const { year, peakCommits, grid, isPro, setYear, clearGrid, loadPreset } = useCanvasStore();
   const [galleryOpen, setGalleryOpen] = useState(false);
 
@@ -41,7 +46,7 @@ export function ActionToolbar() {
           >
             <path d="M2.5 4.5h11M6 4.5V3h4v1.5M4.5 4.5l.5 8.5h6l.5-8.5" />
           </svg>
-          <span>Clear Canvas</span>
+          <span>{t.clearCanvas}</span>
         </button>
 
         <div className="relative">
@@ -63,7 +68,7 @@ export function ActionToolbar() {
             >
               <path d="M8 1.5l1.8 3.7 4.1.6-3 2.9.7 4.1L8 10.9l-3.6 1.9.7-4.1-3-2.9 4.1-.6L8 1.5z" />
             </svg>
-            <span>Inspiration Gallery</span>
+            <span>{t.inspirationGallery}</span>
           </button>
 
           {galleryOpen ? (
@@ -75,7 +80,7 @@ export function ActionToolbar() {
               />
               <div className="square-card absolute left-0 top-full z-40 mt-2 w-72 p-2 shadow-[4px_4px_0px_#0d1117]">
                 <div className="mb-1.5 flex items-center justify-between border-b border-[#30363d] px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8b949e]">
-                  <span>Pixel Presets</span>
+                  <span>{t.pixelPresets}</span>
                   <button
                     type="button"
                     onClick={() => setGalleryOpen(false)}
@@ -85,23 +90,31 @@ export function ActionToolbar() {
                   </button>
                 </div>
                 <div className="space-y-1">
-                  {INSPIRATION_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => {
-                        loadPreset(preset.grid);
-                        setGalleryOpen(false);
-                      }}
-                      className="w-full rounded-[2px] border border-transparent bg-[#0d1117] px-2.5 py-2 text-left transition-colors hover:border-[#39d353]"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-[#e6edf3]">{preset.name}</span>
-                        <span className="text-[10px] text-[#39d353]">Load ■</span>
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-[#8b949e]">{preset.description}</p>
-                    </button>
-                  ))}
+                  {INSPIRATION_PRESETS.map((preset) => {
+                    const localized =
+                      t.presets[preset.id as keyof typeof t.presets] ?? preset;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          loadPreset(preset.grid);
+                          setGalleryOpen(false);
+                        }}
+                        className="w-full rounded-[2px] border border-transparent bg-[#0d1117] px-2.5 py-2 text-left transition-colors hover:border-[#39d353]"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-[#e6edf3]">
+                            {localized.name}
+                          </span>
+                          <span className="text-[10px] text-[#39d353]">{t.load}</span>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-[#8b949e]">
+                          {localized.description}
+                        </p>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </>
@@ -112,18 +125,18 @@ export function ActionToolbar() {
       {/* Right: Dynamic Status + Year Selector */}
       <div className="flex flex-wrap items-center gap-3">
         <span className="rounded-[2px] border border-[#30363d] bg-[#0d1117] px-2.5 py-1 text-xs text-[#e6edf3]">
-          {activeDays} active days · {totalCommits} commits
+          {activeDays} {t.activeDays} · {totalCommits} {t.commits}
         </span>
 
         {!isPro && activeDays > 90 ? (
           <span className="rounded-[2px] border border-[#f85149] bg-[#0d1117] px-2 py-1 text-[11px] text-[#f85149]">
-            Free limit: 90 days
+            {t.freeLimit}
           </span>
         ) : null}
 
         <div className="flex items-center gap-2">
           <label htmlFor="toolbar-year-select" className="text-xs text-[#8b949e]">
-            Year:
+            {t.year}
           </label>
           <select
             id="toolbar-year-select"

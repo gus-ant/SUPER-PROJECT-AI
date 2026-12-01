@@ -30,7 +30,7 @@ export async function POST(req: Request) {
       payment_method_types: currency === "brl" ? ["card", "pix"] : ["card"],
       line_items: [lineItem],
       success_url: `${appUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl}/`,
+      cancel_url: `${appUrl}/dashboard`,
       metadata: {
         plan: "pro_lifetime",
       },

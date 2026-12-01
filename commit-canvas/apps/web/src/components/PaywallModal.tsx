@@ -1,10 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { MESSAGES } from "@/lib/i18n";
 import { useCanvasStore } from "@/store/useCanvasStore";
+import { useLocaleStore } from "@/store/useLocaleStore";
 import { SquareLoader } from "./SquareLoader";
 
 export function PaywallModal() {
+  const locale = useLocaleStore((s) => s.locale);
+  const t = MESSAGES[locale].paywallModal;
+
   const { paywallOpen, paywallReason, closePaywall, activateLicense } = useCanvasStore();
   const [currency, setCurrency] = useState<"brl" | "usd">("brl");
   const [loading, setLoading] = useState(false);
@@ -61,10 +66,10 @@ export function PaywallModal() {
         <div className="mb-4 flex items-center justify-between border-b border-[#30363d] pb-3">
           <div className="flex items-center gap-2">
             <span className="h-3 w-3 rounded-[2px] bg-[#39d353]" />
-            <h2 className="text-base font-bold text-[#e6edf3]">Unlock Commit Canvas Pro</h2>
+            <h2 className="text-base font-bold text-[#e6edf3]">{t.title}</h2>
           </div>
           <button type="button" onClick={closePaywall} className="square-btn-secondary">
-            Close
+            {t.close}
           </button>
         </div>
 
@@ -75,10 +80,9 @@ export function PaywallModal() {
         ) : null}
 
         <ul className="mb-4 space-y-1.5 text-xs text-[#8b949e]">
-          <li>■ Full intensity scale 0..4 (including peak neon #39d353)</li>
-          <li>■ Historical years back to 2008</li>
-          <li>■ Pixel Text Stamp (5×7 bitmap font) & custom peakCommits</li>
-          <li>■ Unlimited CLI & standalone Python (.py) exports</li>
+          {t.bullets.map((b) => (
+            <li key={b}>■ {b}</li>
+          ))}
         </ul>
 
         <div className="mb-4 flex items-center gap-2">
@@ -91,7 +95,7 @@ export function PaywallModal() {
                 : "border-[#30363d] bg-[#0d1117] text-[#8b949e]"
             }`}
           >
-            BRL (R$ 29 · Card / PIX)
+            {t.brlLabel}
           </button>
           <button
             type="button"
@@ -102,7 +106,7 @@ export function PaywallModal() {
                 : "border-[#30363d] bg-[#0d1117] text-[#8b949e]"
             }`}
           >
-            USD ($9 · Card)
+            {t.usdLabel}
           </button>
         </div>
 
@@ -112,13 +116,11 @@ export function PaywallModal() {
           disabled={loading}
           className="square-btn-primary w-full text-center disabled:opacity-60"
         >
-          {loading ? "Redirecting to Stripe..." : "Buy Pro Lifetime"}
+          {loading ? t.redirecting : t.buyBtn}
         </button>
 
         <form onSubmit={handleVerifyLicense} className="mt-5 border-t border-[#30363d] pt-4">
-          <label className="mb-1.5 block text-xs text-[#8b949e]">
-            Already have a license key?
-          </label>
+          <label className="mb-1.5 block text-xs text-[#8b949e]">{t.hasKeyLabel}</label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -128,14 +130,14 @@ export function PaywallModal() {
               className="w-full rounded-[2px] border border-[#30363d] bg-[#0d1117] px-2.5 py-1.5 text-xs text-[#e6edf3] focus:border-[#39d353] focus:outline-none"
             />
             <button type="submit" disabled={loading} className="square-btn-secondary">
-              Activate
+              {t.activateBtn}
             </button>
           </div>
         </form>
 
         {loading ? (
           <div className="mt-3">
-            <SquareLoader label="Processing..." />
+            <SquareLoader label={t.processing} />
           </div>
         ) : null}
 

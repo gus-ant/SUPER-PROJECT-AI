@@ -7,10 +7,15 @@ import {
   encodePayload,
   validatePayloadEntitlement,
 } from "@commit-canvas/core";
+import { MESSAGES } from "@/lib/i18n";
 import { useCanvasStore } from "@/store/useCanvasStore";
+import { useLocaleStore } from "@/store/useLocaleStore";
 import { SquareLoader } from "./SquareLoader";
 
 export function ApplyGitHubModal() {
+  const locale = useLocaleStore((s) => s.locale);
+  const t = MESSAGES[locale].applyModal;
+
   const {
     applyOpen,
     setApplyOpen,
@@ -98,7 +103,7 @@ export function ApplyGitHubModal() {
         <div className="mb-4 flex items-center justify-between border-b border-[#30363d] pb-3">
           <div className="flex items-center gap-2">
             <span className="h-3 w-3 rounded-[2px] bg-[#39d353]" />
-            <h2 className="text-base font-bold text-[#e6edf3]">Apply Painting to GitHub</h2>
+            <h2 className="text-base font-bold text-[#e6edf3]">{t.title}</h2>
           </div>
           <button
             type="button"
@@ -109,20 +114,19 @@ export function ApplyGitHubModal() {
             }}
             className="square-btn-secondary"
           >
-            Close
+            {t.close}
           </button>
         </div>
 
         <div className="mb-4 rounded-[2px] border border-[#30363d] bg-[#0d1117] p-3 text-xs text-[#8b949e]">
-          Creates a local Git repository with{" "}
-          <strong className="text-[#39d353]">{totalCommits}</strong> backdated commits across{" "}
-          <strong className="text-[#e6edf3]">{activeDays}</strong> days and pushes it directly to
-          your GitHub account via <code className="text-[#e6edf3]">gh</code> CLI.
+          {t.introPrefix} <strong className="text-[#39d353]">{totalCommits}</strong>{" "}
+          {t.introMid} <strong className="text-[#e6edf3]">{activeDays}</strong> {t.introSuffix}{" "}
+          <code className="text-[#e6edf3]">gh</code> CLI.
         </div>
 
         {!entitlement.allowed ? (
           <div className="mb-4 rounded-[2px] border border-[#f85149] bg-[#0d1117] p-3 text-xs text-[#f85149]">
-            <p className="font-semibold">Free plan limits exceeded:</p>
+            <p className="font-semibold">{t.freeExceeded}</p>
             <ul className="mt-1 list-disc pl-4">
               {entitlement.violations.map((v, i) => (
                 <li key={i}>{v}</li>
@@ -136,7 +140,7 @@ export function ApplyGitHubModal() {
               }}
               className="square-btn-primary mt-3"
             >
-              Unlock Pro Lifetime
+              {t.unlockPro}
             </button>
           </div>
         ) : null}
@@ -144,10 +148,10 @@ export function ApplyGitHubModal() {
         {result ? (
           <div className="space-y-3 rounded-[2px] border border-[#39d353] bg-[#0e4429]/30 p-4 text-xs">
             <p className="font-bold text-[#39d353]">
-              ■ Applied {result.commitsCreated} commits across {result.activeDays} days!
+              ■ {result.commitsCreated} {t.doneCommits} {result.activeDays} {t.doneDays}
             </p>
             <p className="text-[#e6edf3]">
-              Repository:{" "}
+              {t.repository}{" "}
               <a
                 href={result.repoUrl}
                 target="_blank"
@@ -157,15 +161,13 @@ export function ApplyGitHubModal() {
                 {result.repoUrl}
               </a>
             </p>
-            <p className="text-[11px] text-[#8b949e]">
-              GitHub may take a few seconds to refresh your profile contribution graph.
-            </p>
+            <p className="text-[11px] text-[#8b949e]">{t.refreshHint}</p>
           </div>
         ) : (
           <form onSubmit={handleApply} className="space-y-4">
             <div>
               <label htmlFor="repo-name" className="mb-1.5 block text-xs text-[#8b949e]">
-                New GitHub Repository Name
+                {t.repoNameLabel}
               </label>
               <input
                 id="repo-name"
@@ -179,7 +181,7 @@ export function ApplyGitHubModal() {
             </div>
 
             <div>
-              <span className="mb-1.5 block text-xs text-[#8b949e]">Visibility</span>
+              <span className="mb-1.5 block text-xs text-[#8b949e]">{t.visibilityLabel}</span>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -190,7 +192,7 @@ export function ApplyGitHubModal() {
                       : "border-[#30363d] bg-[#0d1117] text-[#8b949e]"
                   }`}
                 >
-                  Private (recommended)
+                  {t.privateOpt}
                 </button>
                 <button
                   type="button"
@@ -201,7 +203,7 @@ export function ApplyGitHubModal() {
                       : "border-[#30363d] bg-[#0d1117] text-[#8b949e]"
                   }`}
                 >
-                  Public
+                  {t.publicOpt}
                 </button>
               </div>
             </div>
@@ -211,14 +213,14 @@ export function ApplyGitHubModal() {
               disabled={loading || !entitlement.allowed || totalCommits === 0}
               className="square-btn-primary w-full text-center disabled:opacity-50"
             >
-              {loading ? "Creating commits & pushing to GitHub..." : "Apply to GitHub Now"}
+              {loading ? t.submitting : t.submitBtn}
             </button>
           </form>
         )}
 
         {loading ? (
           <div className="mt-3">
-            <SquareLoader label="Generating commits and pushing to origin/main..." />
+            <SquareLoader label={t.loaderLabel} />
           </div>
         ) : null}
 

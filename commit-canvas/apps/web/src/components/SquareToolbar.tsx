@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { ContributionLevel } from "@commit-canvas/core";
+import { MESSAGES } from "@/lib/i18n";
 import { useCanvasStore } from "@/store/useCanvasStore";
+import { useLocaleStore } from "@/store/useLocaleStore";
 
 const BRUSH_COLORS: Record<ContributionLevel, string> = {
   0: "#161b22",
@@ -13,6 +15,9 @@ const BRUSH_COLORS: Record<ContributionLevel, string> = {
 };
 
 export function SquareToolbar() {
+  const locale = useLocaleStore((s) => s.locale);
+  const t = MESSAGES[locale].toolbar;
+
   const {
     brushLevel,
     seed,
@@ -58,11 +63,11 @@ export function SquareToolbar() {
       <div>
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#8b949e]">
-            Square Brush (0..4)
+            {t.brushTitle}
           </span>
           {!isPro ? (
             <span className="rounded-[2px] border border-[#30363d] bg-[#0d1117] px-1.5 py-0.5 text-[10px] text-[#8b949e]">
-              3–4 PRO
+              {t.proTag}
             </span>
           ) : null}
         </div>
@@ -97,7 +102,7 @@ export function SquareToolbar() {
 
       <div className="border-t border-[#30363d] pt-3">
         <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#8b949e]">
-          Organic Seed Generator
+          {t.seedTitle}
         </span>
         <div className="flex gap-2">
           <input
@@ -105,13 +110,13 @@ export function SquareToolbar() {
             value={seedInput}
             onChange={(e) => setSeedInput(e.target.value)}
             className="w-full rounded-[2px] border border-[#30363d] bg-[#0d1117] px-2.5 py-1.5 text-xs text-[#e6edf3] focus:border-[#39d353] focus:outline-none"
-            placeholder="Timestamp seed"
+            placeholder={t.seedPlaceholder}
           />
           <button type="button" onClick={handleApplySeedInput} className="square-btn-secondary">
-            Apply
+            {t.apply}
           </button>
           <button type="button" onClick={handleCopySeed} className="square-btn-secondary">
-            {copiedSeed ? "Copied" : "Copy"}
+            {copiedSeed ? t.copied : t.copy}
           </button>
         </div>
         <button
@@ -119,19 +124,19 @@ export function SquareToolbar() {
           onClick={handleGenerateSeed}
           className="square-btn-secondary mt-2 w-full text-center"
         >
-          Gerar Seed (Timestamp)
+          {t.generateSeed}
         </button>
       </div>
 
       <div className="border-t border-[#30363d] pt-3">
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#8b949e]">
-            Pixel Text Stamp (5×7)
+            {t.stampTitle}
           </span>
           {!isPro ? (
             <button
               type="button"
-              onClick={() => openPaywall("Pixel Text Stamp is a Commit Canvas Pro feature.")}
+              onClick={() => openPaywall(t.paywallStamp)}
               className="rounded-[2px] border border-[#39d353] bg-[#0e4429] px-1.5 py-0.5 text-[10px] font-semibold text-[#39d353]"
             >
               PRO
@@ -152,14 +157,14 @@ export function SquareToolbar() {
             onClick={() => stampText(textInput)}
             className="square-btn-secondary"
           >
-            Stamp
+            {t.stampBtn}
           </button>
         </div>
       </div>
 
       <div className="border-t border-[#30363d] pt-3">
         <div className="mb-1 flex items-center justify-between text-xs">
-          <span className="text-[#8b949e]">Peak Commits / Day:</span>
+          <span className="text-[#8b949e]">{t.peakLabel}</span>
           <span className="font-semibold text-[#39d353]">{peakCommits}</span>
         </div>
         <input
@@ -179,7 +184,7 @@ export function SquareToolbar() {
           disabled={history.length === 0}
           className="square-btn-secondary disabled:opacity-40"
         >
-          Undo
+          {t.undo}
         </button>
         <button
           type="button"
@@ -187,10 +192,10 @@ export function SquareToolbar() {
           disabled={future.length === 0}
           className="square-btn-secondary disabled:opacity-40"
         >
-          Redo
+          {t.redo}
         </button>
         <button type="button" onClick={clearGrid} className="square-btn-secondary text-[#f85149]">
-          Clear
+          {t.clear}
         </button>
       </div>
     </div>

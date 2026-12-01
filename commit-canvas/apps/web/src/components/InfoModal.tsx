@@ -1,8 +1,13 @@
 "use client";
 
+import { MESSAGES } from "@/lib/i18n";
 import { useCanvasStore } from "@/store/useCanvasStore";
+import { useLocaleStore } from "@/store/useLocaleStore";
 
 export function InfoModal() {
+  const locale = useLocaleStore((s) => s.locale);
+  const t = MESSAGES[locale].infoModal;
+
   const { infoOpen, setInfoOpen, isPro, openPaywall } = useCanvasStore();
 
   if (!infoOpen) return null;
@@ -15,14 +20,14 @@ export function InfoModal() {
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-[2px] border border-[#39d353] bg-[#0e4429] text-xs font-bold text-[#39d353]">
               ?
             </span>
-            <h2 className="text-base font-bold text-[#e6edf3]">How Commit Canvas Works</h2>
+            <h2 className="text-base font-bold text-[#e6edf3]">{t.title}</h2>
           </div>
           <button
             type="button"
             onClick={() => setInfoOpen(false)}
             className="square-btn-secondary"
           >
-            Close
+            {t.close}
           </button>
         </div>
 
@@ -31,31 +36,26 @@ export function InfoModal() {
             <div className="mb-2 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#30363d] bg-[#161b22] text-sm text-[#f85149]">
               ◆
             </div>
-            <h3 className="text-sm font-bold text-[#e6edf3]">Zero Backend</h3>
-            <p className="mt-1 text-xs text-[#8b949e]">
-              Local Git execution with GIT_AUTHOR_DATE and GIT_COMMITTER_DATE. Your repo never
-              leaves your machine.
-            </p>
+            <h3 className="text-sm font-bold text-[#e6edf3]">{t.zeroTitle}</h3>
+            <p className="mt-1 text-xs text-[#8b949e]">{t.zeroDesc}</p>
           </div>
 
           <div className="rounded-[2px] border border-[#30363d] bg-[#0d1117] p-4">
             <div className="mb-2 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#30363d] bg-[#161b22] text-sm text-[#39d353]">
               ■
             </div>
-            <h3 className="text-sm font-bold text-[#e6edf3]">Stripe Pro Unlock</h3>
-            <p className="mt-1 text-xs text-[#8b949e]">
-              Cryptographically signed CCPRO lifetime license keys validated offline and via API.
-            </p>
+            <h3 className="text-sm font-bold text-[#e6edf3]">{t.stripeTitle}</h3>
+            <p className="mt-1 text-xs text-[#8b949e]">{t.stripeDesc}</p>
           </div>
 
           <div className="rounded-[2px] border border-[#30363d] bg-[#0d1117] p-4">
             <div className="mb-2 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#30363d] bg-[#161b22] text-sm text-[#e6edf3]">
               &gt;_
             </div>
-            <h3 className="text-sm font-bold text-[#e6edf3]">CLI &amp; Python Export</h3>
+            <h3 className="text-sm font-bold text-[#e6edf3]">{t.cliTitle}</h3>
             <p className="mt-1 text-xs text-[#8b949e]">
-              Run <code className="text-[#39d353]">npx commit-canvas apply</code> with TrueColor
-              terminal preview or download a standalone .py script.
+              {t.cliDescPrefix} <code className="text-[#39d353]">npx commit-canvas apply</code>{" "}
+              {t.cliDescSuffix}
             </p>
           </div>
         </div>
@@ -63,22 +63,20 @@ export function InfoModal() {
         <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#30363d] pt-4 md:grid-cols-2">
           <div className="rounded-[2px] border border-[#30363d] bg-[#0d1117] p-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-[#e6edf3]">Free Explorer</h4>
+              <h4 className="text-sm font-bold text-[#e6edf3]">{t.freeTitle}</h4>
               <span className="text-xs text-[#8b949e]">$0</span>
             </div>
             <ul className="mt-2 space-y-1 text-xs text-[#8b949e]">
-              <li>■ Current year calendar · Levels 0..2 · Up to 90 active days</li>
+              <li>■ {t.freeSummary}</li>
             </ul>
           </div>
 
           <div className="rounded-[2px] border border-[#39d353] bg-[#0d1117] p-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-[#e6edf3]">Pro Lifetime</h4>
+              <h4 className="text-sm font-bold text-[#e6edf3]">{t.proTitle}</h4>
               <span className="text-xs font-bold text-[#39d353]">R$ 29 / $9</span>
             </div>
-            <p className="mt-1 text-xs text-[#8b949e]">
-              Levels 0..4 (#39d353), years 2008+, 5×7 Pixel Text Stamp &amp; .py export.
-            </p>
+            <p className="mt-1 text-xs text-[#8b949e]">{t.proSummary}</p>
             {!isPro ? (
               <button
                 type="button"
@@ -88,7 +86,7 @@ export function InfoModal() {
                 }}
                 className="square-btn-primary mt-3 text-xs"
               >
-                Unlock Pro
+                {t.unlockBtn}
               </button>
             ) : null}
           </div>

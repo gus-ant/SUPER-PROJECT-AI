@@ -6,7 +6,9 @@ import {
   levelToCommitCount,
   type ContributionLevel,
 } from "@commit-canvas/core";
+import { MESSAGES } from "@/lib/i18n";
 import { useCanvasStore } from "@/store/useCanvasStore";
+import { useLocaleStore } from "@/store/useLocaleStore";
 
 const LEVEL_BG: Record<ContributionLevel, string> = {
   0: "#161b22",
@@ -16,9 +18,10 @@ const LEVEL_BG: Record<ContributionLevel, string> = {
   4: "#39d353",
 };
 
-const DAY_LABELS = ["Sun", "", "Tue", "", "Thu", "", "Sat"];
-
 export function ContributionGrid() {
+  const locale = useLocaleStore((s) => s.locale);
+  const t = MESSAGES[locale].grid;
+
   const { year, peakCommits, grid, paintCell, pushSnapshot } = useCanvasStore();
   const [isDrawing, setIsDrawing] = useState<ContributionLevel | null>(null);
   const [hovered, setHovered] = useState<{ date: string; commits: number } | null>(null);
@@ -37,15 +40,18 @@ export function ContributionGrid() {
     >
       <div className="mb-3 flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-wider text-[#8b949e]">
-          53 × 7 Contribution Grid
+          {t.title}
         </span>
-        <span className="text-[11px] text-[#8b949e]">Peak: {peakCommits}/day</span>
+        <span className="text-[11px] text-[#8b949e]">
+          {t.peak} {peakCommits}
+          {t.perDay}
+        </span>
       </div>
 
       <div className="flex flex-1 items-center overflow-x-auto py-2">
         <div className="inline-flex items-start gap-2">
           <div className="flex flex-col gap-[3px] pt-[1px] text-[10px] leading-[13px] text-[#8b949e]">
-            {DAY_LABELS.map((label, idx) => (
+            {t.days.map((label, idx) => (
               <div key={idx} className="h-[13px] w-6 pr-1 text-right">
                 {label}
               </div>
@@ -115,15 +121,15 @@ export function ContributionGrid() {
         <div>
           {hovered ? (
             <span>
-              <strong className="text-[#e6edf3]">{hovered.date}</strong> — {hovered.commits} commit
-              {hovered.commits === 1 ? "" : "s"} (Right-click to erase)
+              <strong className="text-[#e6edf3]">{hovered.date}</strong> — {hovered.commits}{" "}
+              {hovered.commits === 1 ? t.commitSingular : t.commitPlural} {t.rightClickHint}
             </span>
           ) : (
-            <span>Drag to paint · Right-click to erase</span>
+            <span>{t.hint}</span>
           )}
         </div>
         <div className="flex items-center gap-1.5">
-          <span>Less</span>
+          <span>{t.less}</span>
           {([0, 1, 2, 3, 4] as ContributionLevel[]).map((lvl) => (
             <span
               key={lvl}
@@ -131,7 +137,7 @@ export function ContributionGrid() {
               style={{ backgroundColor: LEVEL_BG[lvl] }}
             />
           ))}
-          <span>More</span>
+          <span>{t.more}</span>
         </div>
       </div>
     </div>
