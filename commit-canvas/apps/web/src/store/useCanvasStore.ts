@@ -31,6 +31,8 @@ interface CanvasState {
   paywallOpen: boolean;
   paywallReason: string | null;
   exportOpen: boolean;
+  infoOpen: boolean;
+  applyOpen: boolean;
 
   setBrushLevel: (level: ContributionLevel) => void;
   setYear: (year: number) => void;
@@ -39,6 +41,7 @@ interface CanvasState {
   pushSnapshot: () => void;
   generateFromSeed: (customSeed?: number) => void;
   stampText: (text: string) => void;
+  loadPreset: (presetGrid: ContributionLevel[][]) => void;
   undo: () => void;
   redo: () => void;
   clearGrid: () => void;
@@ -48,6 +51,8 @@ interface CanvasState {
   openPaywall: (reason?: string) => void;
   closePaywall: () => void;
   setExportOpen: (open: boolean) => void;
+  setInfoOpen: (open: boolean) => void;
+  setApplyOpen: (open: boolean) => void;
 }
 
 const currentYear = new Date().getUTCFullYear();
@@ -72,6 +77,8 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   paywallOpen: false,
   paywallReason: null,
   exportOpen: false,
+  infoOpen: false,
+  applyOpen: false,
 
   setBrushLevel: (level) => {
     const { isPro, openPaywall } = get();
@@ -158,6 +165,18 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
     });
   },
 
+  loadPreset: (presetGrid) => {
+    const { grid, history, isPro } = get();
+    const clamped = presetGrid.map((col) =>
+      col.map((lvl) => (!isPro && lvl > 2 ? (2 as ContributionLevel) : lvl))
+    ) as ContributionLevel[][];
+    set({
+      grid: clamped,
+      history: [...history.slice(-MAX_HISTORY + 1), cloneGrid(grid)],
+      future: [],
+    });
+  },
+
   undo: () => {
     const { history, future, grid } = get();
     if (history.length === 0) return;
@@ -231,4 +250,6 @@ export const useCanvasStore = create<CanvasState>((set, get) => ({
   openPaywall: (reason) => set({ paywallOpen: true, paywallReason: reason ?? null }),
   closePaywall: () => set({ paywallOpen: false, paywallReason: null }),
   setExportOpen: (exportOpen) => set({ exportOpen }),
+  setInfoOpen: (infoOpen) => set({ infoOpen }),
+  setApplyOpen: (applyOpen) => set({ applyOpen }),
 }));

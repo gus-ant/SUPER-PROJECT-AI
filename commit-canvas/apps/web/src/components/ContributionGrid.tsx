@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 import {
   buildCalendarMatrix,
-  countActiveDays,
-  countTotalCommits,
   levelToCommitCount,
   type ContributionLevel,
 } from "@commit-canvas/core";
@@ -21,22 +19,11 @@ const LEVEL_BG: Record<ContributionLevel, string> = {
 const DAY_LABELS = ["Sun", "", "Tue", "", "Thu", "", "Sat"];
 
 export function ContributionGrid() {
-  const { year, peakCommits, grid, isPro, setYear, paintCell, pushSnapshot } = useCanvasStore();
+  const { year, peakCommits, grid, paintCell, pushSnapshot } = useCanvasStore();
   const [isDrawing, setIsDrawing] = useState<ContributionLevel | null>(null);
   const [hovered, setHovered] = useState<{ date: string; commits: number } | null>(null);
 
   const calendar = useMemo(() => buildCalendarMatrix(year), [year]);
-  const activeDays = useMemo(() => countActiveDays(grid), [grid]);
-  const totalCommits = useMemo(() => countTotalCommits(grid, peakCommits), [grid, peakCommits]);
-
-  const currentYear = new Date().getUTCFullYear();
-  const years = useMemo(() => {
-    const list: number[] = [];
-    for (let y = currentYear; y >= 2008; y--) {
-      list.push(y);
-    }
-    return list;
-  }, [currentYear]);
 
   const handleMouseUp = () => {
     setIsDrawing(null);
@@ -44,49 +31,22 @@ export function ContributionGrid() {
 
   return (
     <div
-      className="square-card p-4 select-none"
+      className="square-card flex h-full flex-col justify-between p-4 select-none"
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#8b949e]">
-            53 × 7 Contribution Grid
-          </span>
-          <span className="rounded-[2px] border border-[#30363d] bg-[#0d1117] px-2 py-0.5 text-xs text-[#e6edf3]">
-            {activeDays} active days · {totalCommits} commits
-          </span>
-          {!isPro && activeDays > 90 ? (
-            <span className="rounded-[2px] border border-[#f85149] bg-[#0d1117] px-2 py-0.5 text-[11px] text-[#f85149]">
-              Free limit: 90 days
-            </span>
-          ) : null}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <label htmlFor="year-select" className="text-xs text-[#8b949e]">
-            Year:
-          </label>
-          <select
-            id="year-select"
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            className="rounded-[2px] border border-[#30363d] bg-[#0d1117] px-2 py-1 text-xs text-[#e6edf3] focus:border-[#39d353] focus:outline-none"
-          >
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y} {!isPro && y !== currentYear ? "(PRO)" : ""}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="mb-3 flex items-center justify-between">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#8b949e]">
+          53 × 7 Contribution Grid
+        </span>
+        <span className="text-[11px] text-[#8b949e]">Peak: {peakCommits}/day</span>
       </div>
 
-      <div className="overflow-x-auto pb-2">
+      <div className="flex flex-1 items-center overflow-x-auto py-2">
         <div className="inline-flex items-start gap-2">
           <div className="flex flex-col gap-[3px] pt-[1px] text-[10px] leading-[13px] text-[#8b949e]">
             {DAY_LABELS.map((label, idx) => (
-              <div key={idx} className="h-[13px] w-6 text-right pr-1">
+              <div key={idx} className="h-[13px] w-6 pr-1 text-right">
                 {label}
               </div>
             ))}
