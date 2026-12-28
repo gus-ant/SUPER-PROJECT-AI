@@ -22,9 +22,26 @@ jobs:
 
       - name: Append daily activity and commit
         run: |
+          dow="$(date -u +%u)"
+          # Dias vazios para manter contraste visual (45% fim de semana, 25% dias úteis)
+          skip_prob=25
+          if [ "$dow" -ge 6 ]; then
+            skip_prob=45
+          fi
+
+          roll=$((RANDOM % 100))
+          if [ "$roll" -lt "$skip_prob" ]; then
+            echo "Skipping today (roll=${roll} < skip_prob=${skip_prob}) for natural variance."
+            exit 0
+          fi
+
+          # Quantidade aleatória de 1 a 8 commits para variar os tons de verde
+          count=$(( (RANDOM % 8) + 1 ))
           mkdir -p data
-          dt_str="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          echo "${dt_str} - daily pulse" >> data/activity.log
-          git add data/activity.log
-          git commit -m "chore: daily pulse ${dt_str}"
+          for i in $(seq 1 "$count"); do
+            dt_str="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "${dt_str} - daily pulse (${i}/${count})" >> data/activity.log
+            git add data/activity.log
+            git commit -m "chore: daily pulse ${dt_str} (${i}/${count})"
+          done
           git push origin main
